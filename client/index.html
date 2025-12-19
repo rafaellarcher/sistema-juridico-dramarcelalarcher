@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema Jurídico - Dra. Marcela Larcher</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <div id="app">
+        <header class="main-header">
+            <div class="logo">
+                <img src="assets/logo.png" alt="Dra. Marcela Larcher" class="logo-img">
+            </div>
+            <nav class="main-nav">
+                <button id="loginBtn" class="btn btn-primary">Entrar</button>
+            </nav>
+        </header>
+
+        <main class="app-content">
+            <!-- Login Section -->
+            <section id="login-view" class="view active">
+                <div class="login-container">
+                    <h2>Acesso ao Sistema</h2>
+                    <form id="login-form">
+                        <div class="form-group">
+                            <label>Email</label>
+                            <input type="email" id="email" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Senha</label>
+                            <input type="password" id="password" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Entrar</button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Dashboard Section -->
+            <section id="dashboard-view" class="view hidden">
+                <h2>Início</h2>
+                <section class="hero-container">
+                    <div class="hero-content">
+                        <img src="assets/logo.png" alt="Logo" class="hero-logo">
+                        <h1>Advocacia Especializada<br> <span class="highlight">Dra. Marcela Larcher</span></h1>
+                        <p class="hero-subtitle">Gestão Jurídica de Excelência, Ética e Compromisso.</p>
+                        <div id="api-status" class="status-indicator">
+                            <span class="dot pending"></span> Verificando conexão...
+                        </div>
+                    </div>
+                    <div class="hero-image-wrapper">
+                        <img src="assets/profile_alt.png" alt="Dra. Marcela" class="profile-img-hero">
+                    </div>
+                </section>
+                <div class="grid-cards">
+                    <div class="card">
+                        <h3>Processos Ativos</h3>
+                        <p class="stat" id="active-processes-count">-</p>
+                    </div>
+                    <div class="card">
+                        <h3>Próximos Prazos</h3>
+                        <p class="stat" id="next-deadlines-count">-</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Clients Section -->
+            <section id="clients-view" class="view hidden">
+                <div class="view-header">
+                    <h2>Clientes</h2>
+                    <button class="btn btn-primary" onclick="window.openClientModal()">Novo Cliente</button>
+                </div>
+                <div class="table-container">
+                    <table class="data-table" id="clients-table">
+                        <thead>
+                            <tr>
+                                <th>Nome</th>
+                                <th>Tipo</th>
+                                <th>Documento</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Processes Section -->
+            <section id="processes-view" class="view hidden">
+                <div class="view-header">
+                    <h2>Processos</h2>
+                    <button class="btn btn-primary" onclick="openProcessModal()">Novo Processo</button>
+                </div>
+                <div class="table-container">
+                    <table class="data-table" id="processes-table">
+                        <thead>
+                            <tr>
+                                <th>Número</th>
+                                <th>Título</th>
+                                <th>Cliente</th>
+                                <th>Advogado</th>
+                                <th>Status</th>
+                                <th>Valor</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Reports View -->
+            <section id="reports-view" class="view hidden">
+                <h2>Relatórios e Análises</h2>
+
+                <div class="report-section">
+                    <h3>Resumo Financeiro</h3>
+                    <div class="grid-cards">
+                        <div class="card">
+                            <h3>Contratos (Total)</h3>
+                            <p class="stat" id="rep-total-contracts">R$ 0,00</p>
+                        </div>
+                        <div class="card">
+                            <h3>Recebido</h3>
+                            <p class="stat" id="rep-received">R$ 0,00</p>
+                        </div>
+                        <div class="card">
+                            <h3>A Receber</h3>
+                            <p class="stat" id="rep-pending">R$ 0,00</p>
+                        </div>
+                        <div class="card">
+                            <h3>Despesas</h3>
+                            <p class="stat" id="rep-expenses">R$ 0,00</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="report-section" style="margin-top: 2rem;">
+                    <h3>Estatísticas de Processos</h3>
+                    <div class="grid-cards">
+                        <div class="card">
+                            <h3>Ativos</h3>
+                            <p class="stat" id="rep-proc-active">-</p>
+                        </div>
+                        <div class="card">
+                            <h3>Arquivados</h3>
+                            <p class="stat" id="rep-proc-archived">-</p>
+                        </div>
+                    </div>
+                    <!-- Future: Chart.js integration -->
+                </div>
+            </section>
+
+            <!-- Settings View -->
+            <section id="settings-view" class="view hidden">
+                <h2>Configurações</h2>
+
+                <div class="row">
+                    <div class="col-half card">
+                        <h3>Meu Perfil</h3>
+                        <form id="profile-form">
+                            <div class="form-group">
+                                <label>Nome</label>
+                                <input type="text" id="set-name">
+                            </div>
+                            <div class="form-group">
+                                <label>Email</label>
+                                <input type="email" id="set-email">
+                            </div>
+                            <button type="submit" class="btn btn-primary">Salvar Perfil</button>
+                        </form>
+
+                        <hr style="margin: 2rem 0; border: 0; border-top: 1px solid #eee;">
+
+                        <h3>Alterar Senha</h3>
+                        <form id="password-form">
+                            <div class="form-group">
+                                <label>Senha Atual</label>
+                                <input type="password" id="set-current-pass">
+                            </div>
+                            <div class="form-group">
+                                <label>Nova Senha</label>
+                                <input type="password" id="set-new-pass">
+                            </div>
+                            <button type="submit" class="btn">Alterar Senha</button>
+                        </form>
+                    </div>
+
+                    <div class="col-half card">
+                        <h3>Gestão de Usuários (Admin)</h3>
+                        <button class="btn btn-primary" style="margin-bottom: 1rem;" onclick="toggleUserForm()">Novo
+                            Usuário</button>
+
+                        <div id="new-user-form-container" class="hidden"
+                            style="margin-bottom: 1rem; background: #f9f9f9; padding: 1rem; border-radius: 8px;">
+                            <form id="new-user-form">
+                                <div class="form-group">
+                                    <label>Nome</label>
+                                    <input type="text" id="new-user-name" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Email</label>
+                                    <input type="email" id="new-user-email" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Senha Inicial</label>
+                                    <input type="password" id="new-user-pass" required>
+                                </div>
+                                <button type="submit" class="btn btn-primary">Criar Usuário</button>
+                            </form>
+                        </div>
+
+                        <table class="data-table" id="users-table">
+                            <thead>
+                                <tr>
+                                    <th>Nome</th>
+                                    <th>Email</th>
+                                    <th>Função</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Finance Section -->
+            <section id="finances-view" class="view hidden">
+                <div class="view-header">
+                    <h2>Financeiro</h2>
+                    <button class="btn btn-primary" onclick="openFinanceModal()">Novo Lançamento</button>
+                </div>
+                <div class="table-container">
+                    <table class="data-table" id="finances-table">
+                        <thead>
+                            <tr>
+                                <th>Descrição</th>
+                                <th>Processo</th>
+                                <th>Tipo</th>
+                                <th>Valor (R$)</th>
+                                <th>Data</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Agenda View -->
+            <section id="agenda-view" class="view hidden">
+                <div class="view-header">
+                    <h2>Agenda</h2>
+                    <div class="actions">
+                        <button class="btn btn-secondary" onclick="loadAgenda('today')">Hoje</button>
+                        <button class="btn btn-secondary" onclick="loadAgenda('week')">Semana</button>
+                        <button class="btn btn-secondary" onclick="loadAgenda('month')">Mês</button>
+                        <button class="btn btn-primary" onclick="openAgendaModal()">Novo Evento</button>
+                    </div>
+                </div>
+
+                <div class="agenda-container">
+                    <!-- Events List -->
+                    <div id="agenda-list" class="agenda-list">
+                        <!-- Dynamic Content -->
+                        <div class="loading">Carregando agenda...</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Documents Section -->
+            <section id="documents-view" class="view hidden">
+                <div class="view-header">
+                    <h2>Documentos</h2>
+                    <button class="btn btn-primary" onclick="showModal('document-modal')">Novo Documento</button>
+                </div>
+                <div class="table-container">
+                    <table class="data-table" id="documents-table">
+                        <thead>
+                            <tr>
+                                <th>Arquivo</th>
+                                <th>Data Upload</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+
+        <!-- Modals -->
+        <div id="client-modal" class="modal hidden">
+            <div class="modal-content modal-large">
+                <h3>Novo Cliente</h3>
+
+                <div class="tabs">
+                    <button class="tab-btn active" onclick="switchTab('tab-general', this)">Geral</button>
+                    <button class="tab-btn" onclick="switchTab('tab-address', this)">Endereços</button>
+                    <button class="tab-btn" onclick="switchTab('tab-contacts', this)">Contatos</button>
+                    <button class="tab-btn" onclick="switchTab('tab-details', this)">Detalhes</button>
+                </div>
+
+                <form id="client-form">
+                    <!-- Tab: General -->
+                    <div id="tab-general" class="tab-content active">
+                        <div class="row">
+                            <div class="form-group col-half">
+                                <label>Tipo de Cliente</label>
+                                <select id="client-type" onchange="toggleClientFields()">
+                                    <option value="pf">Pessoa Física</option>
+                                    <option value="pj">Pessoa Jurídica</option>
+                                </select>
+                            </div>
+                            <div class="form-group col-half">
+                                <label id="lbl-document">CPF</label>
+                                <input type="text" id="client-document" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label id="lbl-name">Nome Completo</label>
+                            <input type="text" id="client-name" required>
+                        </div>
+
+                        <!-- PF Specific -->
+                        <div id="pf-fields" class="specific-fields">
+                            <div class="row">
+                                <input type="text" placeholder="RG" id="client-rg">
+                                <input type="date" placeholder="Data Nasc." id="client-birth">
+                            </div>
+                            <div class="row">
+                                <input type="text" placeholder="Profissão" id="client-profession">
+                                <input type="text" placeholder="Estado Civil" id="client-civil">
+                            </div>
+                        </div>
+
+                        <!-- PJ Specific -->
+                        <div id="pj-fields" class="specific-fields hidden">
+                            <div class="row">
+                                <input type="text" placeholder="Nome Fantasia" id="client-fantasy">
+                                <input type="text" placeholder="Setor de Atividade" id="client-sector">
+                            </div>
+                            <label>Representante Legal</label>
+                            <div class="row">
+                                <input type="text" placeholder="Nome Rep." id="client-rep-name">
+                                <input type="text" placeholder="Telefone Rep." id="client-rep-phone">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="tab-address" class="tab-content hidden">
+                        <div id="address-list">
+                            <!-- Dynamic addresses here -->
+                        </div>
+                        <button type="button" class="btn btn-sm" onclick="addAddressRow()">+ Adicionar Endereço</button>
+                    </div>
+
+                    <!-- Tab: Contacts -->
+                    <div id="tab-contacts" class="tab-content hidden">
+                        <div id="contacts-list">
+                            <!-- Dynamic contacts here -->
+                        </div>
+                        <button type="button" class="btn btn-sm" onclick="addContactRow()">+ Adicionar Contato</button>
+                    </div>
+
+                    <!-- Tab: Details (LGPD) -->
+                    <div id="tab-details" class="tab-content hidden">
+                        <div class="form-group">
+                            <label>Observações Gerais</label>
+                            <textarea id="client-obs" rows="3"></textarea>
+                        </div>
+
+                        <div class="lgpd-section">
+                            <h4>LGPD & Privacidade</h4>
+                            <label class="checkbox-container">
+                                <input type="checkbox" id="lgpd-consent">
+                                Cliente assinou termo de consentimento
+                            </label>
+                            <textarea id="lgpd-obs" placeholder="Observações sobre tratamento de dados..."
+                                rows="2"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="modal-actions">
+                        <button type="button" class="btn" onclick="hideModal('client-modal')">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">Salvar Cadastro</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div id="process-modal" class="modal hidden">
+            <div class="modal-content modal-large">
+                <h3>Novo Processo</h3>
+
+                <div class="tabs">
+                    <button class="tab-btn active" onclick="switchTab('proc-tab-general', this)">Capa</button>
+                    <button class="tab-btn" onclick="switchTab('proc-tab-parts', this)">Partes</button>
+                    <button class="tab-btn" onclick="switchTab('proc-tab-hearings', this)">Audiências</button>
+                </div>
+
+                <form id="process-form">
+                    <!-- Tab: Capa -->
+                    <div id="proc-tab-general" class="tab-content active">
+                        <div class="row">
+                            <div class="form-group col-large">
+                                <label>Número CNJ</label>
+                                <input type="text" id="proc-number" placeholder="XXXXXXX-XX.AAAA.J.TR.OOOO" required>
+                            </div>
+                            <div class="form-group col-half">
+                                <label>Cliente</label>
+                                <select id="proc-client-id" required>
+                                    <option value="">Selecione...</option>
+                                    <!-- Populated dynamically -->
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <input type="text" placeholder="Tribunal (ex: TJSP)" id="proc-court">
+                            <input type="text" placeholder="Vara / Unidade" id="proc-unit">
+                        </div>
+
+                        <div class="row">
+                            <input type="text" placeholder="Ação / Tipo" id="proc-type">
+                            <input type="text" placeholder="Área (Cível, Tabalhista...)" id="proc-area">
+                        </div>
+
+                        <div class="row">
+                            <div class="form-group col-half">
+                                <label>Valor da Causa</label>
+                                <input type="number" step="0.01" id="proc-value">
+                            </div>
+                            <div class="form-group col-half">
+                                <label>Data Distribuição</label>
+                                <input type="date" id="proc-dist-date">
+                            </div>
+                        </div>
+
+                        <label class="checkbox-container">
+                            <input type="checkbox" id="proc-secret">
+                            Segredo de Justiça
+                        </label>
+
+                        <textarea id="proc-obs" placeholder="Observações..." rows="2"></textarea>
+                    </div>
+
+                    <!-- Tab: Partes -->
+                    <div id="proc-tab-parts" class="tab-content hidden">
+                        <p class="text-muted">Adicione as partes envolvidas (Autor, Réu, Advogado Adverso).</p>
+                        <div id="parts-list">
+                            <!-- Dynamic list of parts inputs -->
+                            <div class="row part-row">
+                                <select class="part-type">
+                                    <option value="Autor">Autor</option>
+                                    <option value="Réu">Réu</option>
+                                    <option value="Advogado">Advogado Adverso</option>
+                                </select>
+                                <input type="text" placeholder="Nome" class="part-name col-large">
+                            </div>
+                        </div>
+                        <button type="button" class="btn btn-sm" onclick="addPartRow()">+ Adicionar Parte</button>
+                    </div>
+
+                    <!-- Tab: Hearings -->
+                    <div id="proc-tab-hearings" class="tab-content hidden">
+                        <p class="text-muted">Gestão de Audiências será habilitada após a criação.</p>
+                    </div>
+
+                    <div class="modal-actions">
+                        <button type="button" class="btn" onclick="hideModal('process-modal')">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">Salvar Processo</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div id="finance-modal" class="modal hidden">
+            <div class="modal-content modal-large">
+                <h3>Financeiro</h3>
+
+                <div class="tabs">
+                    <button class="tab-btn active" onclick="switchTab('fin-tab-receivables', this)">A Receber</button>
+                    <button class="tab-btn" onclick="switchTab('fin-tab-contract', this)">Novo Contrato</button>
+                    <button class="tab-btn" onclick="switchTab('fin-tab-expense', this)">Despesas</button>
+                </div>
+
+                <!-- Tab: A Receber (Listagem rápida ou lançamento avulso) -->
+                <div id="fin-tab-receivables" class="tab-content active">
+                    <div class="alert-box">
+                        <small>Gerencie aqui as parcelas geradas pelos contratos.</small>
+                    </div>
+                    <!-- Simple quick launch for now, could be a list in future -->
+                    <form id="finance-form">
+                        <div class="row">
+                            <div class="form-group col-large">
+                                <label>Descrição</label>
+                                <input type="text" id="fin-desc" required>
+                            </div>
+                            <div class="form-group col-small">
+                                <label>Valor (R$)</label>
+                                <input type="number" step="0.01" id="fin-amount" required>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="form-group col-half">
+                                <label>Tipo</label>
+                                <select id="fin-type">
+                                    <option value="income">Receita (Avulsa)</option>
+                                    <option value="expense">Despesa (Geral)</option>
+                                </select>
+                            </div>
+                            <div class="form-group col-half">
+                                <label>Vincular Processo (Opcional)</label>
+                                <input type="number" placeholder="ID Processo" id="fin-proc-id">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Lançar Movimento</button>
+                    </form>
+                </div>
+
+                <!-- Tab: Novo Contrato -->
+                <div id="fin-tab-contract" class="tab-content hidden">
+                    <form id="contract-form">
+                        <div class="row">
+                            <div class="form-group col-half">
+                                <label>Cliente</label>
+                                <select id="cont-client-id" required>
+                                    <option value="">Selecione...</option>
+                                    <!-- Populated dynamically -->
+                                </select>
+                            </div>
+                            <div class="form-group col-half">
+                                <label>Tipo Honorário</label>
+                                <select id="cont-type" onchange="toggleContractFields()">
+                                    <option value="Fixo">Fixo</option>
+                                    <option value="Misto">Misto</option>
+                                    <option value="Êxito">Êxito</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div id="fixed-fields">
+                            <div class="row">
+                                <div class="form-group col-half">
+                                    <label>Valor Total (R$)</label>
+                                    <input type="number" step="0.01" id="cont-fixed-val">
+                                </div>
+                                <div class="form-group col-half">
+                                    <label>Nº Parcelas</label>
+                                    <input type="number" id="cont-installments" value="1">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="success-fields" class="hidden">
+                            <div class="row">
+                                <div class="form-group col-half">
+                                    <label>% sobre Êxito</label>
+                                    <input type="number" step="0.1" id="cont-percent">
+                                </div>
+                                <div class="form-group col-half">
+                                    <label>Valor Estimado</label>
+                                    <input type="number" step="0.01" id="cont-estimated">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="form-group col-half">
+                                <label>Data Início</label>
+                                <input type="date" id="cont-start-date" required>
+                            </div>
+                            <div class="form-group col-half">
+                                <label>Processo Vinculado</label>
+                                <input type="number" id="cont-proc-id" placeholder="ID Processo">
+                            </div>
+                        </div>
+
+                        <div class="modal-actions">
+                            <button type="button" class="btn btn-secondary" onclick="createContract()">Gerar
+                                Contrato</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Tab: Despesas -->
+                <div id="fin-tab-expense" class="tab-content hidden">
+                    <!-- Placeholder logic for Expenses specific form if needed separately -->
+                    <p class="text-muted">Use a aba "A Receber" com tipo "Despesa" por enquanto.</p>
+                </div>
+
+                <div class="modal-footer step-footer">
+                    <button type="button" class="btn" onclick="hideModal('finance-modal')">Fechar</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="deadline-modal" class="modal hidden">
+            <div class="modal-content">
+                <h3>Novo Prazo</h3>
+                <form id="deadline-form">
+                    <input type="text" placeholder="Título" id="dead-title" required>
+                    <input type="datetime-local" placeholder="Data" id="dead-date" required>
+                    <input type="number" placeholder="ID Processo (Opcional)" id="dead-proc-id">
+                    <div class="modal-actions">
+                        <button type="button" class="btn" onclick="hideModal('deadline-modal')">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">Salvar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div id="document-modal" class="modal hidden">
+            <div class="modal-content">
+                <h3>Novo Documento</h3>
+                <form id="document-form">
+                    <div class="form-group">
+                        <label>Arquivo</label>
+                        <input type="file" id="doc-file" required>
+                    </div>
+
+                    <div class="row">
+                        <div class="form-group col-large">
+                            <label>Título Amigável</label>
+                            <input type="text" id="doc-title" placeholder="Ex: Contrato de Honorários" required>
+                        </div>
+                        <div class="form-group col-small">
+                            <label>Tipo</label>
+                            <select id="doc-type">
+                                <option value="Petição">Petição</option>
+                                <option value="Contrato">Contrato</option>
+                                <option value="Procuração">Procuração</option>
+                                <option value="Documento Pessoal">Doc. Pessoal</option>
+                                <option value="Outros">Outros</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="form-group col-half">
+                            <label>Categoria</label>
+                            <select id="doc-category">
+                                <option value="Geral">Geral</option>
+                                <option value="Cliente">Cliente</option>
+                                <option value="Processo">Processo</option>
+                            </select>
+                        </div>
+                        <!-- Logic to link Process/Client ID could be added here similar to other modals -->
+                    </div>
+
+                    <div class="form-group">
+                        <label>Descrição (Opcional)</label>
+                        <textarea id="doc-desc" rows="2"></textarea>
+                    </div>
+
+                    <label class="checkbox-container">
+                        <input type="checkbox" id="doc-secret">
+                        Segredo de Justiça / Sigiloso (LGPD)
+                    </label>
+
+                    <div class="modal-actions">
+                        <button type="button" class="btn" onclick="hideModal('document-modal')">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">Enviar Documento</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <!-- Footer with Contact Info -->
+        <footer class="main-footer">
+            <div class="footer-content">
+                <div class="footer-logo">
+                    <h3>Dra. Marcela Larcher</h3>
+                    <p>OAB/MG 102.203</p>
+                </div>
+                <div class="footer-contact">
+                    <h4>Contato</h4>
+                    <p><i class="icon-phone"></i> (32) 98801-9990 | (32) 3218-4700</p>
+                    <p><i class="icon-mail"></i> marcelalarcher@hotmail.com</p>
+                </div>
+                <div class="footer-address">
+                    <h4>Endereço</h4>
+                    <p>Rua Halfeld, 383 - Centro</p>
+                    <p>Juiz de Fora - MG | CEP 36.010-003</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 Sistema Jurídico Dra. Marcela Larcher. Todos os direitos reservados.</p>
+            </div>
+        </footer>
+        <!-- Agenda Modal -->
+        <div id="agenda-modal" class="modal hidden">
+            <div class="modal-content">
+                <h3>Novo Evento</h3>
+                <form id="agenda-form">
+                    <div class="row">
+                        <div class="form-group col-large">
+                            <label>Título</label>
+                            <input type="text" id="evt-title" required>
+                        </div>
+                        <div class="form-group col-small">
+                            <label>Tipo</label>
+                            <select id="evt-type" onchange="toggleEventFields()">
+                                <option value="Prazo">Prazo Fatídico</option>
+                                <option value="Audiencia">Audiência</option>
+                                <option value="Reuniao">Reunião</option>
+                                <option value="Tarefa">Tarefa</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="form-group col-half">
+                            <label>Início</label>
+                            <input type="datetime-local" id="evt-start" required>
+                        </div>
+                        <div class="form-group col-half">
+                            <label>Fim (Opcional)</label>
+                            <input type="datetime-local" id="evt-end">
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="form-group col-half">
+                            <label>Processo Vinculado</label>
+                            <select id="evt-proc-id">
+                                <option value="">Nenhum</option>
+                                <!-- Populated dynamically -->
+                            </select>
+                        </div>
+                        <div class="form-group col-half">
+                            <label>Prioridade</label>
+                            <select id="evt-priority">
+                                <option value="Normal">Normal</option>
+                                <option value="Alta">Alta</option>
+                                <option value="Urgente">Urgente</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Specific Fields Area -->
+                    <div id="evt-deadline-fields" class="specific-fields">
+                        <label class="checkbox-container">
+                            <input type="checkbox" id="evt-fatal">
+                            Prazo Fatal (Peremptório)
+                        </label>
+                        <div class="row">
+                            <input type="number" placeholder="Dias de Prazo" id="evt-days" class="col-small">
+                            <input type="text" placeholder="Origem (ex: Intimação)" id="evt-origin">
+                        </div>
+                    </div>
+
+                    <div id="evt-hearing-fields" class="specific-fields hidden">
+                        <div class="row">
+                            <select id="evt-hearing-type">
+                                <option value="Conciliação">Conciliação</option>
+                                <option value="Instrução">Instrução e Julgamento</option>
+                                <option value="Una">Una</option>
+                            </select>
+                            <input type="text" placeholder="Link / Sala" id="evt-link">
+                        </div>
+                        <input type="text" placeholder="Magistrado" id="evt-judge">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Descrição</label>
+                        <textarea id="evt-desc" rows="2"></textarea>
+                    </div>
+
+                    <div class="modal-actions">
+                        <button type="button" class="btn" onclick="hideModal('agenda-modal')">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">Salvar Evento</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/main.js"></script>
+</body>
+
+</html>

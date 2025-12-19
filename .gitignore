@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.env
+instance/
+server/instance/
+*.db
+.vscode/
+.idea/
+node_modules/
+dist/
+build/
+.agent/
+.gemini/
