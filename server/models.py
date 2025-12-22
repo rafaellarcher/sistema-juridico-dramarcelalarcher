@@ -160,6 +160,7 @@ class Process(db.Model):
     # Prompt asked for: "Permitir associação de advogados responsáveis"
     responsible_id = db.Column(db.Integer, db.ForeignKey('users.id'))
 
+    parts = db.relationship('ProcessPart', backref='process', lazy=True, cascade="all, delete-orphan")
     progresses = db.relationship('ProcessProgress', backref='process', lazy=True, cascade="all, delete-orphan")
     events = db.relationship('CalendarEvent', backref='process', lazy=True, cascade="all, delete-orphan")
     finances = db.relationship('Finance', backref='process', lazy=True)

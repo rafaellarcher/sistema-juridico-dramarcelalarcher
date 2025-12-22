@@ -152,6 +152,8 @@ h4,
     border: 1px solid #475569;
     color: white;
     border-radius: 4px;
+    width: 100%;
+    box-sizing: border-box;
 }
 
 .grid-cards {
@@ -299,8 +301,11 @@ h4,
     border-radius: var(--border-radius);
     width: 90%;
     max-width: 500px;
+    max-height: 90vh;
+    overflow-y: auto;
     box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
     border-top: 5px solid var(--primary);
+    box-sizing: border-box;
 }
 
 .modal-content h3 {
@@ -484,20 +489,24 @@ h4,
 
     .row {
         display: flex;
+        flex-wrap: wrap;
         gap: 1rem;
         margin-bottom: 1rem;
     }
 
     .col-half {
         flex: 1;
+        min-width: 0;
     }
 
     .col-large {
         flex: 2;
+        min-width: 0;
     }
 
     .col-small {
         flex: 0.5;
+        min-width: 0;
     }
 
     .specific-fields {
@@ -603,22 +612,21 @@ h4,
         max-width: 800px;
     }
 
-    .row {
-        display: flex;
-        gap: 1rem;
-        margin-bottom: 1rem;
-    }
+
 
     .col-half {
         flex: 1;
+        min-width: 0;
     }
 
     .col-large {
         flex: 2;
+        min-width: 0;
     }
 
     .col-small {
         flex: 0.5;
+        min-width: 0;
     }
 
     .specific-fields {
@@ -644,3 +652,183 @@ h4,
         margin-bottom: 1rem;
         cursor: pointer;
     }
+/* ========================================
+   RESPONSIVE DESIGN - COMPREHENSIVE
+   ======================================== */
+
+/* Tablet and below */
+@media (max-width: 768px) {
+    .view {
+        padding: 1rem;
+    }
+
+    .hero-container {
+        flex-direction: column;
+        padding: 2rem;
+        text-align: center;
+    }
+
+    .hero-content {
+        max-width: 100%;
+    }
+
+    .hero-container h1 {
+        font-size: 2rem;
+    }
+
+    .hero-image-wrapper {
+        justify-content: center;
+        margin-top: 2rem;
+    }
+
+    .profile-img-hero {
+        max-width: 300px;
+    }
+
+    .modal-content {
+        width: 95%;
+        padding: 1.5rem;
+    }
+
+    .modal-large {
+        max-width: 95%;
+    }
+
+    .row {
+        flex-direction: column;
+    }
+
+    .col-half,
+    .col-large,
+    .col-small {
+        flex: 1 1 100%;
+        width: 100%;
+    }
+
+    .tabs {
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    .tab-btn {
+        font-size: 0.9rem;
+        padding: 0.5rem 0.8rem;
+    }
+
+    .grid-cards {
+        grid-template-columns: 1fr;
+    }
+
+    .data-table {
+        font-size: 0.9rem;
+    }
+
+    .data-table th,
+    .data-table td {
+        padding: 0.75rem;
+    }
+
+    .main-header {
+        padding: 1rem;
+    }
+
+    .logo-img {
+        height: 60px;
+    }
+}
+
+/* Mobile only */
+@media (max-width: 480px) {
+    .hero-container h1 {
+        font-size: 1.5rem;
+    }
+
+    .hero-subtitle {
+        font-size: 1rem;
+    }
+
+    .modal-content {
+        padding: 1rem;
+    }
+
+    .modal-content h3 {
+        font-size: 1.2rem;
+    }
+
+    .form-group label {
+        font-size: 0.9rem;
+    }
+
+    .form-group input,
+    .form-group select {
+        padding: 0.6rem;
+        font-size: 0.9rem;
+    }
+
+    .btn {
+        padding: 0.6rem 1rem;
+        font-size: 0.9rem;
+    }
+
+    .modal-actions {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .modal-actions button {
+        width: 100%;
+    }
+
+    .tab-btn {
+        font-size: 0.85rem;
+        padding: 0.4rem 0.6rem;
+    }
+
+    .card {
+        padding: 1.5rem;
+    }
+
+    .stat {
+        font-size: 2rem;
+    }
+
+    .logo-img {
+        height: 50px;
+    }
+}
+
+/* Ensure all inputs are properly sized */
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+input[type="date"],
+input[type="datetime-local"],
+input[type="time"],
+select,
+textarea {
+    width: 100%;
+    box-sizing: border-box;
+    max-width: 100%;
+}
+
+/* Ensure standalone inputs in rows are properly sized */
+.row input,
+.row select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0.8rem;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+}
+
+/* Fix button styling */
+.btn {
+    padding: 0.75rem 1.5rem;
+    border: none;
+    border-radius: var(--border-radius);
+    cursor: pointer;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+    box-sizing: border-box;
+}

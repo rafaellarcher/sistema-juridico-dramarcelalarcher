@@ -88,6 +88,8 @@ function addContactRow(data = {}) {
 window.addAddressRow = addAddressRow;
 window.addContactRow = addContactRow;
 
+window.openClientModal = openClientModal;
+
 function openClientModal() {
     document.getElementById('client-form').reset();
     document.getElementById('address-list').innerHTML = '';
@@ -105,7 +107,6 @@ function openClientModal() {
     switchTab('tab-general');
     showModal('client-modal');
 }
-window.openClientModal = openClientModal;
 
 function getViewName(viewId) {
     const map = {
@@ -487,6 +488,7 @@ async function openProcessModal() {
             opt.innerText = c.name;
             select.appendChild(opt);
         });
+        switchTab('proc-tab-general');
         showModal('process-modal');
     } catch (err) {
         alert('Erro ao carregar clientes');
@@ -517,7 +519,7 @@ async function loadProcesses() {
             const tr = document.createElement('tr');
             tr.innerHTML = `
                 <td>${proc.number}</td>
-                <td>${proc.title}</td>
+                <td>${proc.title || 'N/A'}</td>
                 <td>${proc.client_name}</td>
                 <td><span class="badge ${proc.status === 'Ativo' ? 'pj' : 'pf'}">${proc.status}</span></td>
                 <td>${proc.lawyer_name || '-'}</td>
@@ -532,6 +534,11 @@ async function loadProcesses() {
         });
     } catch (err) {
         console.error('Failed to load processes', err);
+        const tbody = document.querySelector('#processes-table tbody');
+        if (tbody) {
+            tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: #999;">Erro ao carregar processos. Tente fazer login novamente.</td></tr>';
+        }
+        // If it's an auth error, the api.js will handle logout
     }
 }
 
@@ -707,9 +714,11 @@ async function openFinanceModal() {
             opt.innerText = c.name;
             select.appendChild(opt);
         });
+        switchTab('fin-tab-receivables');
         showModal('finance-modal');
     } catch (err) {
         console.error(err);
+        switchTab('fin-tab-receivables');
         showModal('finance-modal');
     }
 }
@@ -1153,7 +1162,7 @@ async function createEvent(e) {
     const payload = {
         title, type, start_date: start, end_date: end,
         description: desc, priority,
-        process_id: procId,
+        process_id: procId || null,
 
         is_fatal: isFatal, days_count: days, origin: origin,
         hearing_type: hearingType, link: link, judge: judge
@@ -1161,8 +1170,10 @@ async function createEvent(e) {
 
     try {
         await api.request('/agenda/', 'POST', payload);
+        hideModal('agenda-modal');
         document.getElementById('agenda-form').reset();
         loadAgenda('week'); // Refresh
+        alert('Evento criado com sucesso!');
     } catch (err) {
         alert('Erro ao criar evento: ' + err.message);
     }
